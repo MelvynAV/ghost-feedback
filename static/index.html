@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Ghost Feedback Demo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { font-family: system-ui, Arial; margin: 42px; line-height: 1.45; }
+      .row { display:flex; gap:14px; flex-wrap:wrap; }
+      .card { padding: 16px; border: 1px solid #ddd; border-radius: 14px; max-width: 820px; }
+      button { padding: 10px 12px; border-radius: 10px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+      button:hover { background: #f7f7f7; }
+      pre { background: #f6f6f6; padding: 12px; border-radius: 10px; overflow: auto; }
+      .bad { padding: 12px; border-radius: 12px; border: 1px solid #eee; }
+      input { padding: 10px; border-radius: 10px; border: 1px solid #ddd; width: 280px; }
+    </style>
+  </head>
+  <body>
+    <h1>Ghost Feedback (Invisible UX) — Demo</h1>
+
+    <div class="card">
+      <div class="row">
+        <button id="setupBtn">1) Auto-create SurveyMonkey survey</button>
+        <button id="stressBtn">2) Trigger “bad UX” (simulate friction)</button>
+      </div>
+      <p>
+        Scroll, click around, and spam-click the “bad UX” area to trigger rage clicks.
+        Then use the widget to send 1-tap feedback (goes straight to SurveyMonkey).
+      </p>
+      <pre id="out">Output…</pre>
+
+      <div class="bad" id="badBox">
+        <h3>Bad UX zone</h3>
+        <p>Try clicking the button multiple times fast 👇</p>
+        <button id="fakeBtn">Continue (does nothing)</button>
+        <p style="margin-top:10px;">
+          Promo code: <input placeholder="type then abandon…" />
+        </p>
+      </div>
+    </div>
+
+    <script>
+      const out = document.getElementById("out");
+
+      document.getElementById("setupBtn").onclick = async () => {
+        const r = await fetch("/api/setup", { method: "POST" });
+        const j = await r.json();
+        out.textContent = JSON.stringify(j, null, 2);
+      };
+
+      document.getElementById("stressBtn").onclick = () => {
+        // a bit of harmless noise to increase dwell/scroll patterns
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+        setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 600);
+      };
+    </script>
+
+    <script src="/widget.js"></script>
+  </body>
+</html>
